@@ -58,12 +58,7 @@ struct CalendarWindowView: View {
             .background(Color(nsColor: .controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
-            Text(viewModel.displayMonthText)
-                .font(.system(size: 14, weight: .medium, design: .rounded))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.9)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer()
 
             Button(action: viewModel.goToPreviousMonth) {
                 Image(systemName: "chevron.left")
@@ -97,7 +92,7 @@ struct CalendarWindowView: View {
             .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.vertical, 5)
         .background(Color(nsColor: .windowBackgroundColor))
         .overlay(alignment: .bottom) {
             Divider().opacity(0.4)
@@ -106,13 +101,13 @@ struct CalendarWindowView: View {
 
     private var selectedDayInfoBar: some View {
         Text(viewModel.selectedDayInfoText)
-            .font(.system(size: 11, weight: .regular))
+            .font(.system(size: 13, weight: .regular))
             .foregroundStyle(.secondary)
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .minimumScaleFactor(0.75)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12)
-            .padding(.vertical, 5)
+            .padding(.vertical, 8)
             .background(Color(nsColor: .controlBackgroundColor))
             .overlay(alignment: .bottom) {
                 Divider().opacity(0.5)
@@ -126,7 +121,7 @@ struct CalendarWindowView: View {
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(index == 0 || index == 6 ? calendarWeekendForeground : Color.secondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 5)
             }
         }
         .padding(.horizontal, 10)
