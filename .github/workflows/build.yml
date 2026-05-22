@@ -8,7 +8,18 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    name: Build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: macos-14
+            destination: platform=macOS,arch=arm64
+          - arch: x86_64
+            runner: macos-13
+            destination: platform=macOS,arch=x86_64
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: write
     steps:
@@ -20,14 +31,19 @@ jobs:
         with:
           xcode-version: '16.2'
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - name: Get Version
+        id: version
+        run: |
+          VERSION=$(grep -m1 'MARKETING_VERSION' LunaCalendar.xcodeproj/project.pbxproj | sed 's/.*= //;s/;//;s/ //')
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build Release
         run: |
           xcodebuild -project LunaCalendar.xcodeproj \
             -scheme LunaCalendar \
             -configuration Release \
+            -destination '${{ matrix.destination }}' \
             -archivePath ${{ github.workspace }}/build/LunaCalendar.xcarchive \
             archive
 
@@ -48,26 +64,20 @@ jobs:
             -exportPath ${{ github.workspace }}/build/export \
             -exportOptionsPlist /tmp/ExportOptions.plist \
             -allowProvisioningUpdates
-          cp -R build/LunaCalendar.xcarchive build/LunaCalendar_${{ github.sha }}.xcarchive
-
-      - name: Upload Archive
-        uses: actions/upload-artifact@v4
-        with:
-          name: LunaCalendar-xcarchive
-          path: build/LunaCalendar_*.xcarchive
-          retention-days: 30
 
       - name: Create DMG
         run: |
+          DMG_NAME="LunaCalendar_${{ env.VERSION }}_${{ matrix.arch }}.dmg"
           hdiutil create -volname "LunaCalendar" \
             -srcfolder build/export/LunaCalendar.app \
-            -ov -format UDZO build/LunaCalendar.dmg
+            -ov -format UDZO "build/$DMG_NAME"
+          echo "DMG_NAME=$DMG_NAME" >> $GITHUB_ENV
 
       - name: Upload DMG (artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: LunaCalendar-DMG
-          path: build/LunaCalendar.dmg
+          name: LunaCalendar-${{ matrix.arch }}-DMG
+          path: build/${{ env.DMG_NAME }}
           retention-days: 30
 
       - name: Release to GitHub (latest)
@@ -78,7 +88,7 @@ jobs:
           name: Latest Build
           prerelease: true
           make_latest: true
-          files: build/LunaCalendar.dmg
+          files: build/${{ env.DMG_NAME }}
           body: |
             Auto-built from commit ${{ github.sha }}.
-
+            Version: ${{ env.VERSION }}
