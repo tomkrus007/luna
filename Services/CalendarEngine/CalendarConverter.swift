@@ -13,6 +13,19 @@ enum CalendarConverter {
         minute: 5
     ).date ?? .now
 
+    private static let heavenlyStems = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"]
+    private static let earthlyBranches = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
+
+    static func getSexagenaryYear(for date: Date) -> String {
+        let lunar = chineseCalendar.dateComponents([.year], from: date)
+        guard let lunarYear = lunar.year else { return "" }
+        let stemIndex = (lunarYear - 1) % 10
+        let branchIndex = (lunarYear - 1) % 12
+        let stem = heavenlyStems[(stemIndex + 10) % 10]
+        let branch = earthlyBranches[(branchIndex + 12) % 12]
+        return "\(stem)\(branch)年"
+    }
+
     static let solarTerm = ["小寒", "大寒", "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种", "夏至", "小暑", "大暑", "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"]
 
     private static let solarTermMinutes = [0, 21208, 42467, 63836, 85337, 107014, 128867, 150921, 173149, 195551, 218072, 240693, 263343, 285989, 308563, 331033, 353350, 375494, 397447, 419210, 440795, 462224, 483532, 504758]
@@ -75,12 +88,28 @@ enum CalendarConverter {
             return solarFestival
         }
 
+        if let year = dateComponents.year, let month = solar.month, let day = solar.day {
+            if month == 5, day == nthWeekday(1, weekday: 1, month: 5, year: year) { return "母亲节" }
+            if month == 6, day == nthWeekday(3, weekday: 1, month: 6, year: year) { return "父亲节" }
+        }
+
         let lunar = chineseCalendar.dateComponents([.month, .day], from: date)
         if let month = lunar.month, let day = lunar.day {
             return lunarFestivals["\(month)-\(day)"]
         }
 
         return nil
+    }
+
+    private static func nthWeekday(_ n: Int, weekday: Int, month: Int, year: Int) -> Int {
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = 1
+        guard let firstDay = gregorianCalendar.date(from: components) else { return -1 }
+        let firstWeekday = gregorianCalendar.component(.weekday, from: firstDay)
+        let offset = (weekday - firstWeekday + 7) % 7
+        return 1 + offset + (n - 1) * 7
     }
 
     static func getPrimaryDisplayText(for date: Date) -> String {
