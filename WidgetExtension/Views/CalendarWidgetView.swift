@@ -53,7 +53,7 @@ struct CalendarWidgetView: View {
     private var mediumWidget: some View {
         VStack(spacing: 4) {
             Text(todayInfoText)
-                .font(.system(size: 10, weight: .regular))
+                .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -99,7 +99,7 @@ struct CalendarWidgetView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    .frame(height: 24)
+                    .frame(height: 20)
                     .overlay {
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .stroke(selectionStrokeColor(for: day), lineWidth: selectionStrokeWidth(for: day))
@@ -115,7 +115,7 @@ struct CalendarWidgetView: View {
     private var largeWidget: some View {
         VStack(spacing: 6) {
             Text(todayInfoText)
-                .font(.system(size: 11, weight: .regular))
+                .font(.system(size: 14, weight: .regular))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -162,7 +162,7 @@ struct CalendarWidgetView: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    .frame(height: 44)
+                    .frame(height: 38)
                     .overlay {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .stroke(selectionStrokeColor(for: day), lineWidth: selectionStrokeWidth(for: day))
