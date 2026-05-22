@@ -15,10 +15,8 @@ jobs:
         include:
           - arch: aarch64
             runner: macos-14
-            destination: platform=macOS,arch=arm64
           - arch: x86_64
-            runner: macos-13
-            destination: platform=macOS,arch=x86_64
+            runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: write
@@ -30,6 +28,9 @@ jobs:
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: '16.2'
+
+      - name: Clean build directory
+        run: rm -rf ${{ github.workspace }}/build
 
       - name: Get Version
         id: version
@@ -43,8 +44,10 @@ jobs:
           xcodebuild -project LunaCalendar.xcodeproj \
             -scheme LunaCalendar \
             -configuration Release \
-            -destination '${{ matrix.destination }}' \
             -archivePath ${{ github.workspace }}/build/LunaCalendar.xcarchive \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
             archive
 
       - name: Export Archive
@@ -56,14 +59,15 @@ jobs:
           <dict>
             <key>method</key>
             <string>mac-application</string>
+            <key>signingStyle</key>
+            <string>manual</string>
           </dict>
           </plist>
           EOF
           xcodebuild -exportArchive \
             -archivePath ${{ github.workspace }}/build/LunaCalendar.xcarchive \
             -exportPath ${{ github.workspace }}/build/export \
-            -exportOptionsPlist /tmp/ExportOptions.plist \
-            -allowProvisioningUpdates
+            -exportOptionsPlist /tmp/ExportOptions.plist
 
       - name: Create DMG
         run: |
@@ -80,15 +84,16 @@ jobs:
           path: build/${{ env.DMG_NAME }}
           retention-days: 30
 
-      - name: Release to GitHub (latest)
+      - name: Release to GitHub
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Latest Build
-          prerelease: true
+          tag_name: v${{ env.VERSION }}
+          name: LunaCalendar v${{ env.VERSION }}
+          prerelease: false
           make_latest: true
           files: build/${{ env.DMG_NAME }}
           body: |
-            Auto-built from commit ${{ github.sha }}.
-            Version: ${{ env.VERSION }}
+            LunaCalendar v${{ env.VERSION }}
+
+            Built from commit ${{ github.sha }}.
