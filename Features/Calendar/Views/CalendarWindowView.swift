@@ -29,6 +29,7 @@ struct CalendarWindowView: View {
     var body: some View {
         VStack(spacing: 0) {
             toolbar
+            selectedDayInfoBar
             weekdayHeader
             calendarGrid
         }
@@ -53,14 +54,13 @@ struct CalendarWindowView: View {
             }
             .pickerStyle(.menu)
             .labelsHidden()
-            .colorScheme(.light)
             .frame(width: 76)
-            .background(Color.white)
+            .background(Color(nsColor: .controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
 
             Text(viewModel.displayMonthText)
                 .font(.system(size: 14, weight: .medium, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.9)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -70,27 +70,23 @@ struct CalendarWindowView: View {
                     .font(.system(size: 15, weight: .bold))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(.secondary)
 
             Button(action: viewModel.goToNextMonth) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 15, weight: .bold))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.white.opacity(0.9))
+            .foregroundStyle(.secondary)
 
             Button("今天", action: viewModel.goToToday)
                 .buttonStyle(.plain)
                 .font(.system(size: 12, weight: .medium))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(viewModel.isDisplayingToday ? Color.white.opacity(0.35) : Color.white.opacity(0.92))
-                .foregroundStyle(viewModel.isDisplayingToday ? Color.white.opacity(0.9) : .black)
+                .background(viewModel.isDisplayingToday ? Color.accentColor.opacity(0.15) : Color.accentColor.opacity(0.12))
+                .foregroundStyle(viewModel.isDisplayingToday ? Color.secondary : Color.accentColor)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .stroke(Color.white.opacity(viewModel.isDisplayingToday ? 0.15 : 0), lineWidth: 1)
-                }
                 .disabled(viewModel.isDisplayingToday)
 
             Button(action: openSettingsWindow) {
@@ -98,12 +94,29 @@ struct CalendarWindowView: View {
                     .font(.system(size: 15))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.white.opacity(0.8))
+            .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(Color(red: 54/255, green: 111/255, blue: 176/255))
-        .foregroundStyle(.white)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .overlay(alignment: .bottom) {
+            Divider().opacity(0.4)
+        }
+    }
+
+    private var selectedDayInfoBar: some View {
+        Text(viewModel.selectedDayInfoText)
+            .font(.system(size: 11, weight: .regular))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(Color(nsColor: .controlBackgroundColor))
+            .overlay(alignment: .bottom) {
+                Divider().opacity(0.5)
+            }
     }
 
     private var weekdayHeader: some View {
@@ -182,7 +195,7 @@ private struct CalendarDayCellView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(height: 44)
+            .frame(height: 38)
             .contentShape(Rectangle())
             .overlay {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)

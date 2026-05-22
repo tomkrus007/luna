@@ -51,16 +51,13 @@ struct CalendarWidgetView: View {
     }
 
     private var mediumWidget: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text(entry.monthTitle)
-                    .font(.headline)
-                Spacer()
-                Text(entry.summaryDay.secondaryText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                badge(for: entry.summaryDay.holidayType)
-            }
+        VStack(spacing: 4) {
+            Text(todayInfoText)
+                .font(.system(size: 10, weight: .regular))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             LazyVGrid(columns: Self.mediumColumns, spacing: 2) {
                 ForEach(Self.weekdayTitles.indices, id: \.self) { index in
@@ -116,7 +113,14 @@ struct CalendarWidgetView: View {
     }
 
     private var largeWidget: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
+            Text(todayInfoText)
+                .font(.system(size: 11, weight: .regular))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
             LazyVGrid(columns: Self.largeColumns, spacing: 4) {
                 ForEach(Self.weekdayTitles.indices, id: \.self) { index in
                     Text(Self.weekdayTitles[index])
@@ -243,6 +247,28 @@ struct CalendarWidgetView: View {
 
     private var usesFilledSelectionStyle: Bool {
         renderingMode == .fullColor
+    }
+
+    private var todayInfoText: String {
+        let date = entry.summaryDay.date
+        let calendar = CalendarGridBuilder.calendar
+        let components = calendar.dateComponents([.year, .month, .day], from: date)
+        let year = components.year ?? 0
+        let month = components.month ?? 0
+        let day = components.day ?? 0
+        let solarText = String(format: "%04d年%02d月%02d日", year, month, day)
+        let weekday = calendar.component(.weekday, from: date) - 1
+        let weekdayText = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday]
+        let sexagenaryYear = CalendarConverter.getSexagenaryYear(for: date)
+        let lunarText = CalendarConverter.getLunarDate(for: components)
+
+        var parts = [solarText, weekdayText, sexagenaryYear, lunarText]
+        if let festival = CalendarConverter.getFestival(for: components) {
+            parts.append(festival)
+        } else if let solarTerm = CalendarConverter.getSolarTermName(for: components) {
+            parts.append(solarTerm)
+        }
+        return parts.filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     private var largeWeekdayText: String {

@@ -105,14 +105,34 @@ final class CalendarViewModel: ObservableObject {
     }
 
     var displayMonthText: String {
-        let components = CalendarGridBuilder.calendar.dateComponents([.month, .day], from: selectedDate)
+        let calendar = CalendarGridBuilder.calendar
+        let month = calendar.component(.month, from: displayDate)
+        return "\(month)月"
+    }
+
+    var selectedDayInfoText: String {
+        let calendar = CalendarGridBuilder.calendar
+        let components = calendar.dateComponents([.year, .month, .day], from: selectedDate)
+        let year = components.year ?? 0
         let month = components.month ?? 0
         let day = components.day ?? 0
-        let solarText = String(format: "%02d-%02d", month, day)
-        let lunarText = CalendarConverter.getStatusBarLunarText(for: selectedDate)
-        return [solarText, lunarText]
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
+        let solarText = String(format: "%04d年%02d月%02d日", year, month, day)
+
+        let weekday = calendar.component(.weekday, from: selectedDate) - 1
+        let weekdayText = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday]
+
+        let sexagenaryYear = CalendarConverter.getSexagenaryYear(for: selectedDate)
+        let lunarText = CalendarConverter.getLunarDate(for: components)
+
+        var parts = [solarText, weekdayText, sexagenaryYear, lunarText]
+
+        if let festival = CalendarConverter.getFestival(for: components) {
+            parts.append(festival)
+        } else if let solarTerm = CalendarConverter.getSolarTermName(for: components) {
+            parts.append(solarTerm)
+        }
+
+        return parts.filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     var isDisplayingToday: Bool {
