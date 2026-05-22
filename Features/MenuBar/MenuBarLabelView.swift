@@ -114,7 +114,7 @@ struct MenuBarLabelView: View {
                 let month = components.month ?? 0
                 let day = components.day ?? 0
                 if settingsStore.simplifiedDate {
-                    parts.append("\(month)-\(day)")
+                    parts.append("\(month).\(day)")
                 } else {
                     parts.append("\(month)月\(day)日")
                 }
@@ -123,7 +123,9 @@ struct MenuBarLabelView: View {
 
         if settingsStore.showWeekday {
             let weekday = CalendarGridBuilder.calendar.component(.weekday, from: date) - 1
-            let text = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday]
+            let fullText = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday]
+            let shortText = ["日", "一", "二", "三", "四", "五", "六"][weekday]
+            let text = settingsStore.simplifiedDate ? shortText : fullText
             parts.append(text)
         }
 
