@@ -214,7 +214,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     private func applyPendingStatusItemUpdate() {
         isStatusItemUpdateScheduled = false
 
-        guard !isPopoverTransitioning, !popover.isShown else {
+        guard !isPopoverTransitioning else {
             if pendingStatusItemContent != nil {
                 scheduleStatusItemUpdateIfNeeded()
             }
@@ -224,13 +224,19 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         guard let button = statusItem.button, let content = pendingStatusItemContent else { return }
         pendingStatusItemContent = nil
 
-        statusItem.length = content.length
-        button.title = content.showsImage ? "" : content.title
-        button.image = content.showsImage ? statusImage() : nil
-        button.imagePosition = content.imagePosition
-        button.toolTip = content.toolTip
-
-        appliedStatusItemContent = content
+        if popover.isShown {
+            if !content.showsImage {
+                button.title = content.title
+            }
+            appliedStatusItemContent = content
+        } else {
+            statusItem.length = content.length
+            button.title = content.showsImage ? "" : content.title
+            button.image = content.showsImage ? statusImage() : nil
+            button.imagePosition = content.imagePosition
+            button.toolTip = content.toolTip
+            appliedStatusItemContent = content
+        }
 
         if let nextContent = pendingStatusItemContent, nextContent != appliedStatusItemContent {
             updateStatusItem()
@@ -291,7 +297,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
                 let month = components.month ?? 0
                 let day = components.day ?? 0
                 if appModel.settingsStore.simplifiedDate {
-                    parts.append("\(month)-\(day)")
+                    parts.append("\(month).\(day)")
                 } else {
                     parts.append("\(month)月\(day)日")
                 }
@@ -300,7 +306,9 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
         if appModel.settingsStore.showWeekday {
             let weekday = CalendarGridBuilder.calendar.component(.weekday, from: date) - 1
-            let text = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday]
+            let fullText = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][weekday]
+            let shortText = ["日", "一", "二", "三", "四", "五", "六"][weekday]
+            let text = appModel.settingsStore.simplifiedDate ? shortText : fullText
             parts.append(text)
         }
 
