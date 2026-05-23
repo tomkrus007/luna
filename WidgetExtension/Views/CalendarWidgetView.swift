@@ -57,7 +57,7 @@ struct CalendarWidgetView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .trailing)
 
             LazyVGrid(columns: Self.mediumColumns, spacing: 2) {
                 ForEach(Self.weekdayTitles.indices, id: \.self) { index in
@@ -119,7 +119,7 @@ struct CalendarWidgetView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .trailing)
 
             LazyVGrid(columns: Self.largeColumns, spacing: 4) {
                 ForEach(Self.weekdayTitles.indices, id: \.self) { index in

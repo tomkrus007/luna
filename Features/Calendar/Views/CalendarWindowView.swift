@@ -46,7 +46,7 @@ struct CalendarWindowView: View {
     }
 
     private var toolbar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             Picker("年份", selection: Binding<Int>(get: { viewModel.displayYear }, set: { viewModel.selectYear($0) })) {
                 ForEach(viewModel.years, id: \.self) { year in
                     Text(verbatim: String(year)).tag(year)
@@ -57,8 +57,6 @@ struct CalendarWindowView: View {
             .frame(width: 76)
             .background(Color(nsColor: .controlBackgroundColor))
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-
-            Spacer()
 
             Button(action: viewModel.goToPreviousMonth) {
                 Image(systemName: "chevron.left")
@@ -73,6 +71,8 @@ struct CalendarWindowView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
+
+            Spacer()
 
             Button("今天", action: viewModel.goToToday)
                 .buttonStyle(.plain)
@@ -105,7 +105,7 @@ struct CalendarWindowView: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(Color(nsColor: .controlBackgroundColor))
