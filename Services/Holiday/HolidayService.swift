@@ -5,48 +5,48 @@ import WidgetKit
 
 enum HolidayCacheStore {
     static func load(year: Int) -> [String: HolidayItem] {
-        let url = fileURL(for: year)
-        guard
-            let data = try? Data(contentsOf: url),
-            let envelope = try? makeDecoder().decode(HolidayCacheEnvelope.self, from: data)
-        else {
-            return [:]
-        }
-
+        guard let envelope = loadEnvelope(year: year) else { return [:] }
         return Dictionary(uniqueKeysWithValues: envelope.items.map { ($0.dateString, $0) })
     }
 
     static func save(year: Int, items: [HolidayItem]) {
-        let url = fileURL(for: year)
         let sortedItems = items.sorted { $0.dateString < $1.dateString }
-        let existingItems = loadItems(year: year)
+        let existingEnvelope = loadEnvelope(year: year)
+        let existingItems = existingEnvelope?.items ?? []
 
         guard existingItems != sortedItems else {
-            AppGroupSupport.setLastHolidayRefresh(Date().timeIntervalSince1970, for: year)
+            guard let existingEnvelope else { return }
+            saveEnvelope(HolidayCacheEnvelope(year: year, updatedAt: .now, items: existingEnvelope.items), year: year)
             return
         }
 
-        let envelope = HolidayCacheEnvelope(year: year, updatedAt: .now, items: sortedItems)
-        guard let data = try? makeEncoder().encode(envelope) else { return }
-        try? data.write(to: url, options: .atomic)
-        AppGroupSupport.setHolidayUpdatedYear(year)
-        AppGroupSupport.setLastHolidayRefresh(Date().timeIntervalSince1970, for: year)
+        saveEnvelope(HolidayCacheEnvelope(year: year, updatedAt: .now, items: sortedItems), year: year)
         NotificationCenter.default.post(name: .holidayDataDidRefresh, object: nil, userInfo: ["year": year])
 #if canImport(WidgetKit) && !WIDGET_EXTENSION
         WidgetCenter.shared.reloadTimelines(ofKind: "LunaCalendarWidget")
 #endif
     }
 
-    private static func loadItems(year: Int) -> [HolidayItem] {
+    static func lastUpdatedAt(year: Int) -> Date? {
+        loadEnvelope(year: year)?.updatedAt
+    }
+
+    private static func loadEnvelope(year: Int) -> HolidayCacheEnvelope? {
         let url = fileURL(for: year)
         guard
             let data = try? Data(contentsOf: url),
             let envelope = try? makeDecoder().decode(HolidayCacheEnvelope.self, from: data)
         else {
-            return []
+            return nil
         }
 
-        return envelope.items
+        return envelope
+    }
+
+    private static func saveEnvelope(_ envelope: HolidayCacheEnvelope, year: Int) {
+        let url = fileURL(for: year)
+        guard let data = try? makeEncoder().encode(envelope) else { return }
+        try? data.write(to: url, options: .atomic)
     }
 
     private static func fileURL(for year: Int) -> URL {
@@ -160,8 +160,8 @@ actor HolidayService {
     }
 
     private func shouldRefresh(year: Int) -> Bool {
-        guard let lastRefresh = AppGroupSupport.lastHolidayRefresh(for: year), lastRefresh > 0 else { return true }
-        return Date().timeIntervalSince1970 - lastRefresh >= 60 * 60 * 12
+        guard let lastUpdatedAt = HolidayCacheStore.lastUpdatedAt(year: year) else { return true }
+        return Date().timeIntervalSince(lastUpdatedAt) >= 60 * 60 * 12
     }
 
     private static func fetchRemoteHolidays(year: Int) async throws -> [HolidayItem] {
