@@ -50,10 +50,15 @@ struct CalendarWidgetProvider: TimelineProvider {
     private static func makeEntry(for date: Date) async -> CalendarWidgetEntry {
         let year = CalendarGridBuilder.calendar.component(.year, from: date)
         var holidays = HolidayCacheStore.load(year: year)
-        if holidays.isEmpty {
+        if holidays.isEmpty || shouldRefresh(year: year) {
             holidays = await fetchHolidays(year: year)
         }
         return buildEntry(for: date, holidays: holidays)
+    }
+
+    private static func shouldRefresh(year: Int) -> Bool {
+        guard let lastUpdatedAt = HolidayCacheStore.lastUpdatedAt(year: year) else { return true }
+        return Date().timeIntervalSince(lastUpdatedAt) >= 60 * 60 * 12
     }
 
     private static func fetchHolidays(year: Int) async -> [String: HolidayItem] {

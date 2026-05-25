@@ -184,9 +184,6 @@ final class CalendarViewModel: ObservableObject {
     func select(_ date: Date) {
         followsSystemDate = CalendarGridBuilder.calendar.isDateInToday(date)
         selectedDate = date
-        if let url = AppRoute.url(for: date) {
-            AppGroupSupport.setSelectedDateURLString(url.absoluteString)
-        }
         let selectedMonth = date.startOfMonth(using: CalendarGridBuilder.calendar)
         if selectedMonth != displayDate {
             applyCalendarChange(displayDate: selectedMonth, selectedDate: date, followsSystemDate: followsSystemDate)
@@ -200,17 +197,11 @@ final class CalendarViewModel: ObservableObject {
         applyCalendarChange(displayDate: date, selectedDate: date, followsSystemDate: CalendarGridBuilder.calendar.isDateInToday(date))
     }
 
-    private func syncSelectedDateURL() {
-        if let url = AppRoute.url(for: selectedDate) {
-            AppGroupSupport.setSelectedDateURLString(url.absoluteString)
-        }
-    }
-
     func reload() async {
         guard isActive else { return }
         let requestedDisplayDate = displayDate
         let year = CalendarGridBuilder.calendar.component(.year, from: requestedDisplayDate)
-        let holidays = await HolidayService.shared.holidays(for: year)
+        let holidays = await HolidayService.shared.holidays(for: year, triggerRefreshIfNeeded: true)
         guard isActive, !Task.isCancelled else { return }
         guard displayDate.startOfMonth(using: CalendarGridBuilder.calendar) == requestedDisplayDate.startOfMonth(using: CalendarGridBuilder.calendar) else { return }
 
@@ -299,7 +290,6 @@ final class CalendarViewModel: ObservableObject {
         if let newFollowsSystemDate {
             followsSystemDate = newFollowsSystemDate
         }
-        syncSelectedDateURL()
 
         if forceReload || holidayMap.isEmpty || newYear != previousYear {
             scheduleReload()
