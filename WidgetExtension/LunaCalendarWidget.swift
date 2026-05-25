@@ -10,7 +10,7 @@ struct LunaCalendarWidget: Widget {
             CalendarWidgetView(entry: entry)
         }
         .configurationDisplayName("万年历")
-        .description("展示当天日期、农历和简化月历。")
+        .description("展示当天日期、农历、节假日和简化月历。")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
