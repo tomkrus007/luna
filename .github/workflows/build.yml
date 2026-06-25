@@ -50,31 +50,14 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             archive
 
-      - name: Export Archive
-        run: |
-          cat > /tmp/ExportOptions.plist << 'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>mac-application</string>
-            <key>signingStyle</key>
-            <string>manual</string>
-          </dict>
-          </plist>
-          EOF
-          xcodebuild -exportArchive \
-            -archivePath ${{ github.workspace }}/build/LunaCalendar.xcarchive \
-            -exportPath ${{ github.workspace }}/build/export \
-            -exportOptionsPlist /tmp/ExportOptions.plist
-
       - name: Create DMG
         run: |
           DMG_NAME="LunaCalendar_${{ env.VERSION }}_${{ matrix.arch }}.dmg"
-          hdiutil create -volname "LunaCalendar" \
-            -srcfolder build/export/LunaCalendar.app \
-            -ov -format UDZO "build/$DMG_NAME"
+          chmod +x Scripts/create_dmg.sh
+          Scripts/create_dmg.sh \
+            build/LunaCalendar.xcarchive/Products/Applications/LunaCalendar.app \
+            "build/$DMG_NAME" \
+            "LunaCalendar"
           echo "DMG_NAME=$DMG_NAME" >> $GITHUB_ENV
 
       - name: Upload DMG (artifact)

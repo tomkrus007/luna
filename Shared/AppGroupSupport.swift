@@ -1,6 +1,6 @@
 import Foundation
 
-enum SharedContainer {
+enum LocalCacheContainer {
     static func rootDirectory() -> URL {
         let fileManager = FileManager.default
         let applicationSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first

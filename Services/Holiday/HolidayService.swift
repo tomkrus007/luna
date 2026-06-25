@@ -50,7 +50,7 @@ enum HolidayCacheStore {
     }
 
     private static func fileURL(for year: Int) -> URL {
-        SharedContainer.rootDirectory().appendingPathComponent("holiday_\(year).json")
+        LocalCacheContainer.rootDirectory().appendingPathComponent("holiday_\(year).json")
     }
 
     private static func makeDecoder() -> JSONDecoder {
