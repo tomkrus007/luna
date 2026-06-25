@@ -40,6 +40,8 @@ targets:
       - path: Services/CalendarEngine
       - path: Services/Holiday
       - path: Shared
+    resources:
+      - path: WidgetExtension/Assets.xcassets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tom.LunaCalendar.WidgetExtension
@@ -49,6 +51,9 @@ targets:
         SKIP_INSTALL: YES
         PRODUCT_NAME: LunaCalendarWidgetExtension
         APPLICATION_EXTENSION_API_ONLY: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: WIDGET_EXTENSION
 schemes:
   LunaCalendar:
