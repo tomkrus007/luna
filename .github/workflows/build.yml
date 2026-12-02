@@ -50,6 +50,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             archive
 
+      - name: Ad-hoc Sign App and Widget Extension
+        run: |
+          set -euo pipefail
+          APP="${{ github.workspace }}/build/LunaCalendar.xcarchive/Products/Applications/LunaCalendar.app"
+          APPEX="$APP/Contents/PlugIns/LunaCalendarWidgetExtension.appex"
+          test -d "$APPEX"
+          # 主 App 与 Widget 扩展必须是有效签名封装，否则 pluginkit 不会注册扩展，系统小组件库里就搜不到
+          codesign --force --sign - --entitlements Config/LunaCalendarWidget.entitlements "$APPEX"
+          codesign --force --sign - --entitlements Config/LunaCalendar.entitlements "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
       - name: Create DMG
         run: |
           DMG_NAME="LunaCalendar_${{ env.VERSION }}_${{ matrix.arch }}.dmg"
